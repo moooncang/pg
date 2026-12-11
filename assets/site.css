@@ -101,6 +101,85 @@ h1,h2,h3,p{margin:0}
 @media(max-aspect-ratio:4/5){#jj b{text-align:center;font-size:min(38vw,30svh);line-height:1.08}}
 @keyframes jig{from{transform:translateY(-.05em) rotate(-4deg)}to{transform:translateY(.05em) rotate(4deg)}}
 
+/* 입장 이미지 마감 — 기존 크기·배치·문구·키프레임·전환은 유지합니다. */
+#gate .ph{
+  background:linear-gradient(112deg,#FFF6EF 0%,#EECBD0 18%,#FFF9F2 43%,#DCAAB7 78%,#F7E2DC 100%);
+  border-color:#8B6871;
+  box-shadow:inset 0 .12em .18em rgba(255,255,255,.95),inset 0 -.16em .24em rgba(100,49,66,.24);
+}
+#gate .ph::before{
+  content:"";position:absolute;inset:.13em;border:1px solid rgba(255,255,255,.8);border-radius:2.25em;pointer-events:none;
+}
+#gate .ph::after{
+  content:"";position:absolute;left:calc(50% - 1.2em);top:.14em;width:2.4em;height:.12em;border-radius:1em;background:#9C7880;box-shadow:0 1px 1px rgba(255,255,255,.9);pointer-events:none;
+}
+#gate .ph-screen{
+  border-color:#735B64;
+  background:linear-gradient(155deg,#E3EAF1 0%,#CADAE7 48%,#BDD0DF 100%);
+  box-shadow:0 1px 1px rgba(255,255,255,.9),inset 0 2px 5px rgba(63,55,68,.14);
+}
+#gate .noti{
+  background:linear-gradient(125deg,#FFFFFF 0%,#FFFBF6 62%,#FAEFEC 100%);
+  border-color:#A17D7F;
+  box-shadow:inset 0 1px 1px #fff,inset 0 -.15em .3em rgba(169,119,116,.08),0 .25em .55em rgba(91,51,63,.13);
+}
+#gate .noti-ico{
+  background:linear-gradient(145deg,#FFE98C 0%,#FFDA45 52%,#F4BF35 100%);
+  border-color:#C69B3E;color:#4B351D;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.75),inset 0 -2px 3px rgba(172,117,18,.16),0 2px 4px rgba(113,77,29,.12);
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+}
+#gate .noti-tx b{color:#4B3038}
+#gate .noti-tx em{color:#715B60;opacity:1}
+#gate .noti-time{color:#80696C;opacity:1}
+#gate .noti-n{
+  background:linear-gradient(145deg,#F78187,#D84863);border-color:#FFF6EF;
+  box-shadow:0 0 0 .12em #B76976,inset 0 1px 2px rgba(255,255,255,.45),0 .2em .4em rgba(138,52,74,.24);
+  text-shadow:0 1px 1px rgba(113,38,56,.3);
+}
+#gate .noti-stack i{
+  background:linear-gradient(#FFF9F2,#F4DDD7);border-color:#B59090;
+  box-shadow:inset 0 -1px 1px rgba(255,255,255,.85),0 .2em .35em rgba(110,70,78,.08);
+}
+#gate .noti-stack i+i{background:linear-gradient(#F5E5DE,#EBCDCB);border-color:#BF9C9A}
+#gate .noti-pulse{border-color:#E6A4B4}
+#gate .room-top{
+  background:linear-gradient(180deg,#FCFAF7,#F1F1F1);
+  color:#4B3540;box-shadow:0 1px 0 rgba(89,73,87,.1),0 3px 8px rgba(71,65,82,.04);
+}
+#gate .room-top .back{color:#8D6C79}
+#gate .room .av{
+  background:linear-gradient(145deg,#FFFEFC,#F7E8DF);
+  box-shadow:inset 0 0 0 1px rgba(120,85,77,.1),0 2px 4px rgba(78,80,99,.1);
+}
+#gate .room .who{color:#526173}
+#gate .room .bb{
+  background:linear-gradient(145deg,#FFFFFF,#FFFCF8);
+  color:#3D3440;box-shadow:0 1px 1px rgba(76,90,108,.1),0 3px 7px rgba(76,90,108,.04),inset 0 0 0 1px rgba(255,255,255,.8);
+}
+#gate .room .msg.me .bb{
+  background:linear-gradient(145deg,#FFE889,#FFDA4B);color:#53401F;
+  box-shadow:0 1px 2px rgba(123,103,51,.13),inset 0 1px 1px rgba(255,255,255,.55);
+}
+#gate .pcard{
+  background:linear-gradient(120deg,#FFF9EF,#FAEDE4);border-color:#E8D3C1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+#gate .pcard img{box-shadow:0 0 0 1px rgba(139,102,86,.18)}
+#gate .room-input{
+  background:linear-gradient(#FFFEFC,#F5EFEA);color:#796C68;
+  box-shadow:0 -1px 0 rgba(95,76,79,.09),0 -4px 10px rgba(95,76,79,.03);
+}
+#gate .room-input em{
+  background:linear-gradient(145deg,#FFE889,#FFD443);color:#594322;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 1px 2px rgba(131,97,31,.14);
+}
+#gate .ph-banner{
+  background:linear-gradient(125deg,#FFFEFC,#FFF4ED);color:#4B3540;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 .4em 1.2em rgba(65,54,71,.19);
+}
+#gate .ph-banner img{box-shadow:0 0 0 1px rgba(131,98,101,.14)}
+
 /* ───────── 위쪽 줄 ───────── */
 #nav{position:fixed;z-index:50;left:0;right:0;top:0;height:60px;display:flex;align-items:center;gap:14px;padding:0 4.5vw;background:rgba(251,244,230,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2.5px solid var(--choco);transform:translateY(-110%);transition:transform .6s cubic-bezier(.2,1.2,.4,1) .35s}
 body.entered #nav{transform:none}
