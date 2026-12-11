@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>폐급 소개팅</title>
+<meta name="claude:search" content="여성향 소개팅 챗 「폐급 소개팅」의 소개 사이트 시안입니다. 톡 알림을 누르면 접힌 핸드폰이 펴지고 대화가 오간 뒤 본문으로 들어갑니다. 주선자의 소개 문구와 실물을 가운데 선으로 비교하는 메인 화면, 다섯 남자 소개, 소개팅 체험, 연락 말투, 하트 다섯 칸, 장소, 시작 상황을 아이보리와 갈색의 스티커풍 화면으로 보여 줍니다.">
+<meta name="description" content="동네 카페 사장이 소개해 준 남자 다섯 명을 만나 보는 여성향 소개팅 챗 「폐급 소개팅」 소개 사이트입니다.">
+<meta name="theme-color" content="#FBF4E6">
+<link rel="preload" href="assets/font/Jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body class="gate-on">
+
+<!-- 입장: 톡 알림 → 접힌 핸드폰이 펴짐 → 대화 → 커지는 글자 -->
+<div id="gate">
+  <div class="g-bg"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="g-rays"></div>
+  <button class="g-skip" type="button"></button>
+  <div class="g-stage">
+    <div class="phone" id="phone">
+      <div class="ph-open">
+        <div class="ph-screen" id="phScreen">
+          <div class="ph-splash"><b></b></div>
+          <div class="room" id="room">
+            <div class="room-top"><span class="back">‹</span><span class="room-name"></span><span class="room-n"></span></div>
+            <div class="room-list" id="roomList"></div>
+            <div class="room-input"><span>메시지 입력</span><em>전송</em></div>
+          </div>
+          <div class="ph-banner" id="phBanner"></div>
+        </div>
+      </div>
+      <div class="ph-lid" id="phLid">
+        <div class="lid-out">
+          <div class="lid-cam"></div>
+          <div class="lid-screen">
+            <div class="lid-clock"></div><div class="lid-date"></div>
+            <div class="noti" id="noti"><span class="noti-ico"></span><span class="noti-tx"><b></b><em></em></span><span class="noti-n"></span></div>
+          </div>
+        </div>
+        <div class="lid-in"><div class="ph-splash top"><b></b></div></div>
+      </div>
+    </div>
+    <p class="g-hint"></p>
+  </div>
+</div>
+<div id="jj" aria-hidden="true"><b></b></div>
+
+<header id="nav">
+  <a class="logo" href="#top"></a>
+  <nav class="links"></nav>
+  <div class="nav-hearts" aria-hidden="true"></div>
+  <button class="snd" type="button" aria-label="소리 켜고 끄기"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <a class="nav-cta" href="#" data-crack></a>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <div class="cmp" id="cmp"></div>
+    <div class="cmp-bar" id="cmpBar"><span><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="hero-tags">
+      <div class="tag-a"><em></em><b></b></div>
+      <div class="tag-b"><em></em><p class="say"></p></div>
+    </div>
+    <div class="hero-copy">
+      <span class="eyebrow"></span>
+      <h1></h1>
+      <p></p>
+      <div class="btns"><a class="btn pri" href="#" data-crack></a><a class="btn" href="#men"></a></div>
+    </div>
+    <div class="hero-pick" id="heroPick"></div>
+    <a class="scroll-cue" href="#about" aria-label="아래로"><i></i></a>
+  </section>
+
+  <div class="marq" aria-hidden="true"><div class="marq-in"></div></div>
+
+  <section id="about" class="sec"><div class="wrap">
+    <h2 class="st"></h2>
+    <p class="lead rv"></p>
+    <div class="ab-cards"></div>
+    <div class="stats"></div>
+  </div></section>
+
+  <section id="men" class="sec"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+    <div class="men-tabs" id="menTabs"></div>
+    <div class="men-panel" id="menPanel">
+      <div class="men-photo">
+        <div class="blob"></div>
+        <div class="frame"><img class="p0" alt=""><img class="p1" alt=""><div class="bub" id="menBub"></div></div>
+        <div class="men-id"><b class="nm"></b><span class="ag"></span><em class="jb"></em></div>
+      </div>
+      <div class="men-info">
+        <div class="pitch"><em></em><p></p><span class="stamp">실물 확인</span></div>
+        <div class="real"><em></em><p></p></div>
+        <div class="habit"><em></em><ul></ul></div>
+        <div class="chips"><em></em><div class="chip-row"></div></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="date" class="sec alt"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+    <div class="date-box rv">
+      <div class="date-pick" id="datePick"></div>
+      <div class="date-main">
+        <div class="date-scene">
+          <img class="d0" alt=""><img class="d1" alt="">
+          <div class="date-heart" id="dateHeart"></div>
+          <div class="date-line"><b></b><p></p></div>
+        </div>
+        <div class="date-side">
+          <div class="date-opts" id="dateOpts"></div>
+          <pre class="infow" id="infow"></pre>
+          <button class="btn sm" id="dateAgain" type="button"></button>
+        </div>
+      </div>
+      <p class="date-note"></p>
+    </div>
+  </div></section>
+
+  <section id="talk" class="sec"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+    <div class="talk-row" id="talkRow"></div>
+  </div></section>
+
+  <section id="heart" class="sec alt"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+    <div class="hz rv">
+      <div class="hz-photo"><img class="h0" alt=""><img class="h1" alt=""><div class="hz-pick" id="hzPick"></div></div>
+      <div class="hz-side">
+        <div class="hz-hearts" id="hzHearts"></div>
+        <div class="hz-lv"><b></b><p></p></div>
+      </div>
+    </div>
+    <div class="steps rv"><h3></h3><p></p><div class="step-line" id="stepLine"></div></div>
+    <div class="jeal"><h3 class="rv"></h3><p class="rv"></p><div class="jeal-row" id="jealRow"></div></div>
+  </div></section>
+
+  <section id="place" class="sec"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+  </div>
+    <div class="bands" id="bands"></div>
+    <div class="wrap"><h3 class="off-t rv"></h3><div class="off-row" id="offRow"></div></div>
+  </section>
+
+  <section id="start" class="sec alt"><div class="wrap">
+    <h2 class="st"></h2><p class="ss rv"></p>
+    <div class="tickets" id="tickets"></div>
+    <div class="end rv">
+      <div class="end-avs" id="endAvs"></div>
+      <h3></h3><p></p>
+      <a class="btn pri big" href="#" data-crack></a>
+    </div>
+  </div></section>
+</main>
+
+<footer><b></b><span></span></footer>
+<div id="toast"></div>
+
+<script src="assets/data.js?v=1"></script>
+<script src="assets/site.js?v=1"></script>
+</body>
+</html>
