@@ -36,7 +36,14 @@ const S = {
   ding() { this.tone(1046, .1, { v: .08 }); this.tone(1568, .22, { v: .07, at: .08 }); },
   pop() { this.tone(620, .08, { type: "triangle", to: 300, v: .1 }); },
   tick() { this.tone(900, .04, { type: "square", v: .03 }); },
-  clack() { this.noise(.09, .25, 2400); this.tone(180, .14, { type: "triangle", to: 90, v: .18, at: .02 }); },
+  whoosh() {
+    if (!this.on || !this.ctx) return;
+    const c = this.ctx, d = .75, n = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    s.buffer = buf; f.type = "bandpass"; f.Q.value = 1.3; f.frequency.setValueAtTime(320, t); f.frequency.exponentialRampToValueAtTime(2800, t + d);
+    g.gain.value = .22; s.connect(f).connect(g).connect(c.destination); s.start();
+  },
   boom() { this.tone(110, .9, { type: "sawtooth", to: 38, v: .2 }); this.noise(.5, .18, 500); [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, .3, { type: "triangle", v: .08, at: .12 + i * .07 })); },
   heart() { this.tone(784, .1, { v: .08 }); this.tone(1174, .2, { v: .08, at: .07 }); },
   no() { this.tone(300, .2, { type: "triangle", to: 170, v: .1 }); }
@@ -65,16 +72,16 @@ function burst(x, y, color, n = 6) {
 let toastT; function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); }
 const title = (sec, t, sub) => { split($(".st", sec), t); if (sub) $(".ss", sec).textContent = sub; };
 
-/* ── 입장 ── */
+/* ── 입장: 톡 알림 한 장 → 누르면 위아래로 늘어나 폰이 됨 → 대화 → 커지는 글자 ── */
 let heroStart = () => {};
 function gate() {
-  const G = D.gate, g = $("#gate"), jj = $("#jj"), ph = $("#phone"), room = $("#room"), list = $("#roomList"), banner = $("#phBanner"), hint = $(".g-hint");
+  const G = D.gate, g = $("#gate"), jj = $("#jj"), wrap = $("#phWrap"), room = $("#room"), list = $("#roomList"), banner = $("#phBanner"), hint = $(".g-hint");
+  const SP = G.speed || 1;
   $(".g-skip").textContent = G.skip; hint.textContent = G.hint;
-  $(".lid-clock").textContent = G.clock; $(".lid-date").textContent = G.date;
-  $(".noti-tx b").textContent = G.from; $(".noti-tx em").textContent = G.preview; $(".noti-n").textContent = G.count;
-  $$(".ph-splash b").forEach(b => b.textContent = G.app);
+  $(".noti-ico").textContent = G.app; $(".noti-tx b").textContent = G.from; $(".noti-tx em").textContent = G.preview;
+  $(".noti-time").textContent = G.time; $(".noti-n").textContent = G.count;
   let started = false, fast = false, dead = false;
-  const W = ms => wait(fast ? Math.min(ms, 80) : ms);
+  const W = ms => wait(fast ? Math.min(ms, 80) : ms * SP);
 
   function finish(instant) {
     if (dead) return; dead = true;
@@ -92,6 +99,8 @@ function gate() {
     const row = h("div", "msg" + (cont ? " cont" : ""), `<span class="av">${who(R)}</span><div><div class="who">${R.name}</div><span class="bb${typing ? " typing" : ""}">${typing ? DOTS : ""}</span></div>`);
     list.append(row); return $(".bb", row);
   };
+  /* 알림으로 온 첫 말은 펼치기 전부터 방에 들어 있습니다 */
+  setRoom(G.rooms[0]); addThem(G.rooms[0], false, false).textContent = G.rooms[0].msgs[0].t;
 
   async function boom(bb) {
     const b = $("b", jj), cs = [...D.shout], tall = innerWidth / innerHeight < .8, cut = Math.floor(cs.length / 2);
@@ -105,18 +114,18 @@ function gate() {
 
   async function play() {
     for (let r = 0; r < G.rooms.length; r++) {
-      const R = G.rooms[r]; let prev = "", first = true;
+      const R = G.rooms[r]; let prev = "them", k0 = 1;
       if (r > 0) {
         banner.innerHTML = `${who(R)}<div><b>${R.name}</b><span>${R.msgs[0].t}</span></div>`; banner.classList.add("show"); S.ding();
         await W(1100); if (dead) return;
         banner.classList.remove("show"); room.classList.add("swap"); await W(260);
-        list.innerHTML = ""; setRoom(R); room.classList.remove("swap");
-      } else setRoom(R);
-      for (const m of R.msgs) {
-        if (dead) return;
+        list.innerHTML = ""; setRoom(R); room.classList.remove("swap"); prev = ""; k0 = 0;
+      }
+      for (let k = k0; k < R.msgs.length; k++) {
+        const m = R.msgs[k]; if (dead) return;
         if (m.me) { await W(480); const row = h("div", "msg me", `<span class="bb"></span>`); $(".bb", row).textContent = m.t; list.append(row); S.pop(); prev = "me"; await W(240); continue; }
-        const bb = addThem(R, prev === "them", !first);
-        if (first) { bb.textContent = m.t; first = false; }
+        const bb = addThem(R, prev === "them", k > 0);
+        if (k === 0) bb.textContent = m.t;
         else {
           await W(m.cards ? 420 : 260 + Math.min(m.t.length * 16, 440)); if (dead) return;
           bb.classList.remove("typing"); bb.innerHTML = "";
@@ -136,12 +145,11 @@ function gate() {
 
   async function open() {
     if (started) { fast = true; return; }
-    started = true; S.init(); S.clack(); hint.classList.add("off"); ph.classList.add("opening");
-    await wait(980); if (dead) return; ph.classList.add("open"); S.ding();
-    await wait(560); if (dead) return; ph.classList.add("live");
-    await wait(320); play();
+    started = true; S.init(); S.whoosh(); hint.classList.add("off"); wrap.classList.add("opening");
+    await wait(950); if (dead) return; wrap.classList.add("open"); S.ding();
+    await wait(550); if (dead) return; play();
   }
-  ph.addEventListener("click", open); hint.addEventListener("click", open);
+  wrap.addEventListener("click", open); hint.addEventListener("click", open);
   document.addEventListener("keydown", e => { if (!dead && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } });
   $(".g-skip").addEventListener("click", () => { S.init(); finish(false); });
 }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>폐급 소개팅</title>
-<meta name="claude:search" content="여성향 소개팅 챗 「폐급 소개팅」의 소개 사이트 시안입니다. 톡 알림을 누르면 접힌 핸드폰이 펴지고 대화가 오간 뒤 본문으로 들어갑니다. 주선자의 소개 문구와 실물을 가운데 선으로 비교하는 메인 화면, 다섯 남자 소개, 소개팅 체험, 연락 말투, 하트 다섯 칸, 장소, 시작 상황을 아이보리와 갈색의 스티커풍 화면으로 보여 줍니다.">
-<meta name="description" content="동네 카페 사장이 소개해 준 남자 다섯 명을 만나 보는 여성향 소개팅 챗 「폐급 소개팅」 소개 사이트입니다.">
+<meta name="claude:search" content="여성향 소개팅 챗 「폐급 소개팅」의 소개 사이트 시안입니다. 톡 알림 한 장을 누르면 알림이 위아래로 늘어나 핸드폰 화면이 되고, 대화가 오간 뒤 본문으로 들어갑니다. 소개 문구와 실제 모습을 가운데 선으로 비교하는 메인 화면, 등장인물, 소개팅 체험, 메시지, 호감도, 배경, 시작 상황을 아이보리와 갈색의 스티커풍 화면으로 보여 줍니다.">
+<meta name="description" content="동네 카페 사장님이 소개해 주는 남자 다섯 명과 소개팅을 하는 여성향 챗 「폐급 소개팅」 소개 사이트입니다.">
 <meta name="theme-color" content="#FBF4E6">
 <link rel="preload" href="assets/font/Jua.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=2">
 </head>
 <body class="gate-on">
 
@@ -18,27 +18,22 @@
   <div class="g-rays"></div>
   <button class="g-skip" type="button"></button>
   <div class="g-stage">
-    <div class="phone" id="phone">
-      <div class="ph-open">
-        <div class="ph-screen" id="phScreen">
-          <div class="ph-splash"><b></b></div>
-          <div class="room" id="room">
-            <div class="room-top"><span class="back">‹</span><span class="room-name"></span><span class="room-n"></span></div>
-            <div class="room-list" id="roomList"></div>
-            <div class="room-input"><span>메시지 입력</span><em>전송</em></div>
+    <div class="ph-wrap" id="phWrap">
+      <div class="ph-move">
+        <i class="noti-pulse"></i>
+        <div class="noti-stack"><i></i><i></i></div>
+        <div class="ph">
+          <div class="ph-screen">
+            <div class="room" id="room">
+              <div class="room-top"><span class="back">‹</span><span class="room-name"></span></div>
+              <div class="room-list" id="roomList"></div>
+              <div class="room-input"><span>메시지 입력</span><em>전송</em></div>
+            </div>
+            <div class="ph-banner" id="phBanner"></div>
           </div>
-          <div class="ph-banner" id="phBanner"></div>
+          <div class="noti" id="noti"><span class="noti-ico"></span><span class="noti-tx"><b></b><em></em></span><span class="noti-time"></span></div>
         </div>
-      </div>
-      <div class="ph-lid" id="phLid">
-        <div class="lid-out">
-          <div class="lid-cam"></div>
-          <div class="lid-screen">
-            <div class="lid-clock"></div><div class="lid-date"></div>
-            <div class="noti" id="noti"><span class="noti-ico"></span><span class="noti-tx"><b></b><em></em></span><span class="noti-n"></span></div>
-          </div>
-        </div>
-        <div class="lid-in"><div class="ph-splash top"><b></b></div></div>
+        <span class="noti-n"></span>
       </div>
     </div>
     <p class="g-hint"></p>
@@ -158,7 +153,7 @@
 <footer><b></b><span></span></footer>
 <div id="toast"></div>
 
-<script src="assets/data.js?v=1"></script>
-<script src="assets/site.js?v=1"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/site.js?v=2"></script>
 </body>
 </html>
