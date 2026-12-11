@@ -20,9 +20,9 @@ const fragment = `
     vec2 delta = pixel - origin;
     float distance = length(delta);
     vec2 direction = delta / max(distance, 1.);
-    float travel = clamp((elapsed - .19) / 1.16, 0., 1.);
+    float travel = clamp(elapsed / 1.28, 0., 1.);
     float farEdge = length(max(origin, viewport - origin));
-    float radius = (farEdge + 180.) * (1. - pow(1. - travel, 1.72));
+    float radius = farEdge * 1.84 * (1. - pow(1. - travel, 1.26));
     float width = clamp(min(viewport.x, viewport.y) * .088, 32., 86.);
     float phase = (distance - radius) / width;
     float envelope = exp(-phase * phase * 1.8);
@@ -46,7 +46,9 @@ const fragment = `
     float shade = mix(.84, .46, lowerThird);
     color *= mix(shade, mix(.96, .57, lowerThird), behind);
     color += vec3(.08,.103,.115) * envelope * force;
-    gl_FragColor = vec4(color, 1.);
+    // The wake of the same front opens onto the live page under the canvas.
+    float opacity = smoothstep(radius - farEdge * .84, radius - farEdge * .66, distance);
+    gl_FragColor = vec4(color * opacity, opacity);
   }
 `;
 
@@ -56,7 +58,7 @@ export async function preparePortrait(canvas, url) {
   await image.decode();
   if (!canvas.isConnected) return null;
 
-  const gl = canvas.getContext("webgl", { alpha: false, depth: false, antialias: false });
+  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, depth: false, antialias: false });
   if (!gl) return null;
   const program = gl.createProgram();
   const buffer = gl.createBuffer();
@@ -122,7 +124,7 @@ export async function preparePortrait(canvas, url) {
         const seconds = (now - start) / 1000;
         gl.uniform1f(elapsed, seconds);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (seconds < 1.45) frame = requestAnimationFrame(draw);
+        if (seconds < 1.28) frame = requestAnimationFrame(draw);
       }
       draw(start);
       canvas.classList.add("ready");

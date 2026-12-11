@@ -211,6 +211,7 @@
 #gate.winding .msg.earlier { animation: none; opacity: .47; }
 #gate .room .bb.last-line { background: #dae7f4; }
 #gate .ph-move { transform-origin: 50% 73%; }
+#gate.winding .ph-move, #gate.winding .ph { will-change: transform; }
 
 .scene-still {
   position: absolute;
@@ -235,23 +236,22 @@
 .scene-still canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .scene-still canvas.ready { opacity: 1; }
 .scene-still:has(canvas.ready)::before, .scene-still:has(canvas.ready)::after { display: none; }
-#gate.boom { background: #172331; }
-#gate.boom .scene-still { opacity: 1; }
+#gate.boom { background: transparent; }
+#gate.boom .scene-still { opacity: 1; background: transparent; }
 #gate.boom .g-stage { opacity: 0; animation: none; transition: opacity 155ms cubic-bezier(.45,0,.55,1); }
 #gate.boom .g-stage::before { transition: none; opacity: 1; }
 #gate.boom .ph-wrap { transition: none; transform: none; opacity: 1; }
 #gate.boom.out { transition: opacity 460ms cubic-bezier(.4,0,.2,1); }
 
-#jj {
-  justify-items: start;
-  align-items: end;
-  padding: 0 6vw clamp(48px, 10svh, 104px);
-}
 #jj b {
-  font: 900 min(19.3vw, 34svh)/1.03 var(--display);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  font: 900 min(22.4vw, 36svh)/1.03 var(--display);
   letter-spacing: -.065em;
   white-space: nowrap;
-  text-align: left;
+  text-align: center;
   -webkit-text-stroke: 0;
   color: #fffaf1;
   text-shadow: 0 2px 18px rgb(12 19 28 / 14%);
@@ -259,11 +259,10 @@
 #jj b span { vertical-align: baseline; }
 #jj b span:last-child { color: #e3d5b8; }
 @media (max-aspect-ratio: 4/5) {
-  #jj { padding: 0 6vw 10svh; }
-  #jj b { font-size: min(36vw, 23svh); line-height: .97; }
+  #jj b { font-size: min(37.5vw, 23svh); line-height: .97; }
 }
 
-/* The fallback reveals the same still in color along a soft traveling front. */
+/* Without WebGL, two feathered masks follow a single front across the portrait. */
 @property --portrait-front {
   syntax: "<length>";
   inherits: false;
@@ -271,14 +270,22 @@
 }
 @keyframes focus-front {
   from { --portrait-front: 0px; }
-  to { --portrait-front: 135vmax; }
+  to { --portrait-front: calc(1.84 * var(--wave-reach)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #gate.boom .scene-still::after {
+  #gate.boom .scene-still:not(:has(canvas.ready)),
+  #gate.boom .scene-still:not(:has(canvas.ready))::after {
+    animation: focus-front 1280ms cubic-bezier(.3,.38,.7,.97) both;
+  }
+  #gate.boom .scene-still:not(:has(canvas.ready)) {
+    mask-image: radial-gradient(circle at var(--wave-x) var(--wave-y),
+      transparent calc(var(--portrait-front) - .84 * var(--wave-reach)),
+      #000 calc(var(--portrait-front) - .66 * var(--wave-reach)));
+  }
+  #gate.boom .scene-still:not(:has(canvas.ready))::after {
     opacity: 1;
-    mask-image: radial-gradient(circle at var(--wave-x, 50%) var(--wave-y, 64%),
+    mask-image: radial-gradient(circle at var(--wave-x) var(--wave-y),
       #000 max(0px, calc(var(--portrait-front) - 10vmin)), transparent var(--portrait-front));
-    animation: focus-front 1160ms cubic-bezier(.15,.56,.38,1) 190ms both;
   }
 }
 @media (max-height: 450px) {
