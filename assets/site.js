@@ -42,9 +42,14 @@ const S = {
     for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
     s.buffer = buf; f.type = "bandpass"; f.Q.value = 1.3; f.frequency.setValueAtTime(320, t); f.frequency.exponentialRampToValueAtTime(2800, t + d);
-    g.gain.value = .22; s.connect(f).connect(g).connect(c.destination); s.start();
+    g.gain.value = .075; s.connect(f).connect(g).connect(c.destination); s.start();
   },
-  boom() { this.tone(110, .9, { type: "sawtooth", to: 38, v: .2 }); this.noise(.5, .18, 500); [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, .3, { type: "triangle", v: .08, at: .12 + i * .07 })); },
+  impact() {
+    // A short midrange attack still reads on a phone speaker; the low tail carries the weight.
+    this.tone(146, .16, { type: "triangle", to: 88, v: .095 });
+    this.tone(86, .49, { to: 43, v: .15, at: .012 });
+    this.noise(.13, .075, 720);
+  },
   heart() { this.tone(784, .1, { v: .08 }); this.tone(1174, .2, { v: .08, at: .07 }); },
   no() { this.tone(300, .2, { type: "triangle", to: 170, v: .1 }); }
 };
@@ -81,7 +86,7 @@ function gate() {
   $(".noti-ico").textContent = G.app; $(".noti-tx b").textContent = G.from; $(".noti-tx em").textContent = G.preview;
   $(".noti-time").textContent = G.time; $(".noti-n").textContent = G.count;
   let started = false, fast = false, dead = false;
-  let phoneRumble;
+  let phoneRumble, portrait;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const times = $$("time", g);
   function displayTime() {
@@ -96,52 +101,64 @@ function gate() {
   const clockTimer = setInterval(displayTime, 15000);
   const W = ms => wait(fast ? Math.min(ms, 80) : ms * SP);
 
-  function startRumble() {
-    if (reduceMotion) return;
-    const frames = [];
-    const beats = 28;
-    for (let i = 0; i <= beats; i++) {
-      // The distance between beats contracts while their amplitude grows.
-      const progress = Math.pow(i / beats, .72);
-      const amplitude = progress * progress;
-      const side = i % 2 ? 1 : -1;
-      const x = side * amplitude * 6;
-      const y = Math.sin(i * 1.85) * amplitude * 2.5;
-      const scale = 1 + .42 * amplitude;
-      frames.push({
-        offset: progress,
-        transform: `translate(${x}px, ${y}px) rotate(${side * amplitude * .65}deg) scale(${scale})`
-      });
+  function startRumble(bubble) {
+    const row = bubble.closest(".msg");
+    for (const message of $$(".msg", list)) {
+      if (message !== row) message.classList.add("earlier");
     }
-    phoneRumble = $(".ph-move", wrap).animate(frames, {
-      duration: fast ? 820 : 1450,
-      fill: "forwards"
-    });
+    g.classList.add("winding");
+    if (reduceMotion) return;
+
+    const camera = $(".ph-move", wrap);
+    const phone = $(".ph", camera);
+    const frame = camera.getBoundingClientRect();
+    const line = bubble.getBoundingClientRect();
+    const x = line.left + line.width / 2;
+    const y = line.top + line.height / 2;
+    const dx = (innerWidth * .48 - x) * .8;
+    const dy = (innerHeight * .55 - y) * .88;
+    const duration = fast ? 740 : 1450;
+    const zoom = innerWidth < 600 ? 1.29 : 1.55;
+    camera.style.transformOrigin = `${x - frame.left}px ${y - frame.top}px`;
+    phoneRumble = camera.animate([
+      { transform: "translate(0,0) scale(1)" },
+      { transform: `translate(${dx}px,${dy}px) scale(${zoom})` }
+    ], { duration, easing: "cubic-bezier(.45,.05,.32,1)", fill: "forwards" });
+
+    // Three short impulses separated by stillness, peaking just before the cut.
+    const taps = [
+      [0,0,0], [.18,0,0], [.21,-.35,.45], [.25,.22,-.16], [.30,0,0],
+      [.47,0,0], [.50,.82,-.48], [.535,-.58,.32], [.57,.26,-.12], [.62,0,0],
+      [.74,0,0], [.78,-1.18,.54], [.815,1.52,-.86], [.845,-1.08,.45],
+      [.88,.68,-.35], [.92,-.32,.18], [.96,.14,-.08], [1,0,0]
+    ];
+    phone.animate(taps.map(([offset, x, y]) => ({
+      offset, transform: `translate(${x}px,${y}px)`
+    })), { duration, easing: "linear" });
   }
 
   function finish(instant) {
     if (dead) return; dead = true;
     clearInterval(clockTimer);
-    phoneRumble?.cancel();
     const removeOpening = () => {
+      portrait?.dispose();
       g.remove();
       jj.remove();
       document.body.classList.remove("gate-on");
     };
     document.body.classList.add("entered");
-    if (instant) { removeOpening(); heroStart(); return; }
-    g.classList.add("out");
-    const hasImpact = jj.classList.contains("on");
-    if (hasImpact) {
-      jj.classList.add("releasing");
-      const exit = reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [
-        { transform: "scale(1)", opacity: 1 },
-        { transform: "scale(2.65)", opacity: 0 }
-      ];
-      $("b", jj).animate(exit, { duration: 380, easing: "ease-in", fill: "forwards" });
-    }
-    setTimeout(removeOpening, hasImpact && !reduceMotion ? 960 : 560);
     heroStart();
+    if (instant) { removeOpening(); return; }
+
+    g.classList.add("out");
+    if (jj.classList.contains("on")) {
+      const exit = reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [
+        { transform: "translateY(0)", opacity: 1 },
+        { transform: "translateY(-.09em)", opacity: 0, filter: "blur(2px)" }
+      ];
+      $("b", jj).animate(exit, { duration: 285, easing: "cubic-bezier(.4,0,.35,1)", fill: "forwards" });
+    }
+    setTimeout(removeOpening, g.classList.contains("boom") ? 485 : 565);
   }
   if (/[?&]skip/.test(location.search)) return finish(true);
 
@@ -159,20 +176,63 @@ function gate() {
   setRoom(G.rooms[0]); addThem(G.rooms[0], false, false).textContent = G.rooms[0].msgs[0].t;
 
   async function boom(bb) {
-    const b = $("b", jj), cs = [...D.shout], tall = innerWidth / innerHeight < .8, cut = Math.floor(cs.length / 2);
-    b.innerHTML = cs.map((c, i) => (tall && i === cut ? "<br>" : "") + `<span style="--i:${i}">${c}</span>`).join(""); jj.classList.add("on");
-    const r = bb.getBoundingClientRect(), R = b.getBoundingClientRect();
-    const s0 = r.width / R.width * .8, dx = r.left + r.width / 2 - (R.left + R.width / 2), dy = r.top + r.height / 2 - (R.top + R.height / 2);
-    bb.style.visibility = "hidden"; g.classList.add("boom"); S.boom();
-    const frames = reduceMotion ? [{ opacity: 0 }, { opacity: 1 }] : [
-      { transform: `translate(${dx}px,${dy}px) scale(${s0})`, offset: 0, easing: "ease-in" },
-      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .8})`, offset: .12, easing: "cubic-bezier(.19,.82,.25,1)" },
-      { transform: "translate(0,0) scale(1.23)", offset: .47, easing: "ease-out" },
-      { transform: "translate(0,0) scale(1)", offset: 1 }
-    ];
-    const a = b.animate(frames, { duration: reduceMotion ? 220 : 480, fill: "both" });
-    await a.finished.catch(() => {}); if (dead) return;
-    await wait(290); finish(false);
+    const title = $("b", jj);
+    const letters = Array.from(D.shout);
+    const narrow = innerWidth / innerHeight < .8;
+    const lineBreak = Math.floor(letters.length / 2);
+    const text = bb.firstChild;
+    const start = text.textContent.lastIndexOf(D.shout);
+    const range = document.createRange();
+    let index = start;
+    const glyphs = letters.map((letter, i) => {
+      if (narrow && i === lineBreak) title.append(document.createElement("br"));
+      const span = document.createElement("span");
+      span.textContent = letter;
+      title.append(span);
+      // Match each letter in the message to the same letter in the large title,
+      // even when the destination wraps onto two lines on a phone.
+      let source = bb.getBoundingClientRect();
+      if (start >= 0) {
+        range.setStart(text, index);
+        index += letter.length;
+        range.setEnd(text, index);
+        source = range.getBoundingClientRect();
+      }
+      return { span, source };
+    });
+    jj.classList.add("on");
+    const bounds = title.getBoundingClientRect();
+    const waveX = bounds.left + bounds.width * .5;
+    const waveY = bounds.top + bounds.height * .52;
+    g.style.setProperty("--wave-x", waveX + "px");
+    g.style.setProperty("--wave-y", waveY + "px");
+    portrait?.play(waveX, waveY);
+    g.classList.add("boom");
+    bb.style.visibility = "hidden";
+
+    if (reduceMotion) {
+      title.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+    } else {
+      const targets = glyphs.map(({ span }) => span.getBoundingClientRect());
+      glyphs.forEach(({ span, source }, i) => {
+        const target = targets[i];
+        const dx = source.left + source.width / 2 - target.left - target.width / 2;
+        const dy = source.top + source.height / 2 - target.top - target.height / 2;
+        const scale = source.width / target.width;
+        span.animate([
+          { transform: `translate(${dx}px,${dy}px) scale(${scale})`, color: "#1b2834", easing: "cubic-bezier(.66,.02,.82,.27)" },
+          { offset: .29, transform: `translate(${dx * .78}px,${dy * .78}px) scale(${Math.max(scale,.22)})`,
+            color: "#f3f2ea", filter: "blur(2px)", easing: "cubic-bezier(.12,.86,.23,1)" },
+          { transform: "translate(0,0) scale(1)", filter: "blur(0px)" }
+        ], { duration: 450, delay: i * 9, fill: "backwards" });
+      });
+    }
+
+    await wait(195);
+    if (dead) return;
+    S.impact();
+    await wait(reduceMotion ? 360 : 690);
+    if (!dead) finish(false);
   }
 
   async function play() {
@@ -197,8 +257,9 @@ function gate() {
             for (const x of M) { box.append(h("div", "pcard", `<img src="${av(x.id)}" alt=""><div><b>${x.name}</b><span>${x.pitch}</span></div>`)); S.tick(); await W(190); }
           } else {
             bb.textContent = m.t;
-            if (m.rumble) startRumble();
-            S.ding();
+            if (m.rumble) startRumble(bb);
+            if (m.boom) bb.classList.add("last-line");
+            if (!m.rumble && !m.boom) S.ding();
           }
         }
         prev = "them";
@@ -218,7 +279,14 @@ function gate() {
 
   async function open() {
     if (started) { fast = true; return; }
-    started = true; S.init(); S.whoosh(); hint.classList.add("off"); wrap.classList.add("opening");
+    started = true;
+    if (!reduceMotion) {
+      import("./portrait-wave.js?v=7")
+        .then(module => module.preparePortrait($(".scene-still canvas", g), src("A_36")))
+        .then(effect => { if (dead) effect?.dispose(); else portrait = effect; })
+        .catch(() => {}); // The CSS color reveal also works without a graphics context.
+    }
+    S.init(); S.whoosh(); hint.classList.add("off"); wrap.classList.add("opening");
     await wait(950); if (dead) return; wrap.classList.add("open"); S.ding();
     await wait(550); if (dead) return; play();
   }

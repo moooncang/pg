@@ -189,76 +189,96 @@
 .attach-mark::after { rotate: 90deg; }
 .compose-field { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: .5em; padding: .23em .27em .23em .9em; border: 1px solid #c8d0d9; border-radius: 2em; color: #687785; }
 #gate .room-input em { padding: .29em .72em; border-radius: 2em; background: var(--blue); color: #fff; font-weight: 650; }
-/* Final line: use the speaker's matching reaction portrait as a cinematic still. */
+/* Kinetic close-up. During the chat the camera and the hardware have separate transforms. */
+#gate .g-stage { animation: arrive .48s cubic-bezier(.23,1,.32,1) both; }
+@keyframes arrive { from { opacity: 0; } }
+#gate .ph-wrap:not(.opening), #gate .ph-wrap:not(.opening) .ph-move,
+#gate .g-hint, #gate .ph-wrap.open { animation: none; }
+#gate .noti:active { transform: translateY(-50%) scale(.985); }
+#gate .msg, #gate .pcard { animation: message-arrive 190ms cubic-bezier(.23,1,.32,1) both; }
+@keyframes message-arrive { from { opacity: 0; transform: translateY(.4em) scale(.985); } }
+#gate .g-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(165deg, #152230, #0c1726);
+  opacity: 0;
+  transition: opacity 1.15s cubic-bezier(.32,0,.23,1);
+}
+#gate.winding .g-stage::before { opacity: .75; }
+#gate .msg { transition: opacity .55s ease; }
+#gate.winding .msg.earlier { animation: none; opacity: .47; }
+#gate .room .bb.last-line { background: #dae7f4; }
+#gate .ph-move { transform-origin: 50% 73%; }
+
 .scene-still {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  background: #172331;
   opacity: 0;
-  background: #19202a url("img/A_36.webp") 62% 42% / cover no-repeat;
-  filter: grayscale(1);
   pointer-events: none;
 }
-#gate.boom { background: #0c1621; }
-#gate.boom .ph-wrap { transform: none; opacity: 0; transition: opacity .14s ease-in; }
-#gate .ph-move { transform-origin: 50% 73%; }
-#gate.boom .scene-still { opacity: .48; }
-#gate.boom::after {
+.scene-still::before, .scene-still::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(5 12 20 / 18%), transparent 20%, rgb(5 12 20 / 25%) 65%, rgb(5 12 20 / 68%));
-  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 37%, rgb(8 15 24 / 39%) 94%),
+    url("img/A_36.webp") 62% 40% / cover no-repeat;
+}
+.scene-still::before { filter: saturate(.13) brightness(.66); }
+.scene-still::after {
+  filter: saturate(.8) brightness(.92);
+  opacity: 0;
+}
+.scene-still canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.scene-still canvas.ready { opacity: 1; }
+.scene-still:has(canvas.ready)::before, .scene-still:has(canvas.ready)::after { display: none; }
+#gate.boom { background: #172331; }
+#gate.boom .scene-still { opacity: 1; }
+#gate.boom .g-stage { opacity: 0; animation: none; transition: opacity 155ms cubic-bezier(.45,0,.55,1); }
+#gate.boom .g-stage::before { transition: none; opacity: 1; }
+#gate.boom .ph-wrap { transition: none; transform: none; opacity: 1; }
+#gate.boom.out { transition: opacity 460ms cubic-bezier(.4,0,.2,1); }
+
+#jj {
+  justify-items: start;
+  align-items: end;
+  padding: 0 6vw clamp(48px, 10svh, 104px);
 }
 #jj b {
-  position: relative;
-  z-index: 1;
-  font: 900 min(20.5vw, 39svh)/1.03 var(--fb);
-  letter-spacing: -.085em;
-  color: #fff;
+  font: 900 min(19.3vw, 34svh)/1.03 var(--display);
+  letter-spacing: -.065em;
+  white-space: nowrap;
+  text-align: left;
   -webkit-text-stroke: 0;
-  text-shadow: 0 3px 24px rgb(8 15 23 / 20%);
+  color: #fffaf1;
+  text-shadow: 0 2px 18px rgb(12 19 28 / 14%);
 }
-#jj b span:last-child { color: #a5daff; }
+#jj b span { vertical-align: baseline; }
+#jj b span:last-child { color: #e3d5b8; }
 @media (max-aspect-ratio: 4/5) {
-  #jj b { font-size: min(39vw, 29svh); line-height: 1.03; }
+  #jj { padding: 0 6vw 10svh; }
+  #jj b { font-size: min(36vw, 23svh); line-height: .97; }
 }
-/* The leading wave follows the type impact. The second edge uncovers the page. */
-#jj::before, #jj::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 150vmax;
-  height: 150vmax;
-  box-sizing: border-box;
-  border: clamp(4px, .85vmin, 10px) solid rgb(205 235 255 / 90%);
-  border-radius: 50%;
-  box-shadow: inset 0 0 2vmin rgb(154 207 245 / 55%), 0 0 1vmin rgb(220 242 255 / 60%);
-  opacity: 0;
-  pointer-events: none;
-}
-#jj.on::before { animation: impact-wave 950ms cubic-bezier(.17,.52,.39,1) 225ms both; }
-#jj.releasing::after { animation: impact-wave 940ms cubic-bezier(.25,.55,.47,1) both; }
-@keyframes impact-wave {
-  0% { transform: translate(-50%, -50%) scale(.018); opacity: 0; }
-  7% { opacity: .94; }
-  67% { opacity: .63; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-}
-@property --entry-radius {
+
+/* The fallback reveals the same still in color along a soft traveling front. */
+@property --portrait-front {
   syntax: "<length>";
   inherits: false;
   initial-value: 0px;
 }
-@keyframes reveal-page {
-  from { --entry-radius: 0px; }
-  to { --entry-radius: 77vmax; }
+@keyframes focus-front {
+  from { --portrait-front: 0px; }
+  to { --portrait-front: 135vmax; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #gate.boom.out {
+  #gate.boom .scene-still::after {
     opacity: 1;
-    mask-image: radial-gradient(circle, transparent max(0px, calc(var(--entry-radius) - 2vmax)), #000 var(--entry-radius));
-    animation: reveal-page 940ms cubic-bezier(.25,.55,.47,1) both;
+    mask-image: radial-gradient(circle at var(--wave-x, 50%) var(--wave-y, 64%),
+      #000 max(0px, calc(var(--portrait-front) - 10vmin)), transparent var(--portrait-front));
+    animation: focus-front 1160ms cubic-bezier(.15,.56,.38,1) 190ms both;
   }
 }
 @media (max-height: 450px) {
@@ -267,7 +287,7 @@
   #gate .g-hint { top: calc(50% + 52px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #jj::before, #jj::after { display: none; }
+  #gate .msg, #gate .pcard { animation: none; }
   #gate .g-stage, #gate .ph-wrap, #gate .ph-move, #gate .g-hint { animation: none; }
   #gate .ph, #gate .lock-clock { transition: none; }
 }
