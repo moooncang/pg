@@ -1,0 +1,7 @@
+{
+  "type": "product-mockup",
+  "tool": "built-in image_gen",
+  "prompt": "Use case: product-mockup. Asset: transparent smartphone frame for a real interactive website, live HTML chat will cover its screen. Create a premium photorealistic orthographic straight-on FRONT VIEW of one modern slim smartphone in graphite titanium. Upright portrait, perfectly symmetrical, zero perspective or tilt, device width to height ratio 0.49, softly rounded corners with radius about 10% of width. Very thin credible satin titanium silver-gray outer edge, dark graphite inset bezel, restrained studio edge highlights, subtle machined metal detail. Screen is a plain uniform dark neutral gray rectangle with rounded corners, completely empty. No camera island, no notch, no hole, no icons, no clock, no text, no logos, no controls, no screen content. The device should fill as much of a portrait canvas as possible with just a tiny transparent margin. TRUE TRANSPARENT background outside the phone; no floor, no shadow extending outside, no backdrop. Product photography quality, beautifully precise contours, thin hardware, understated contemporary industrial design. Not an illustration or cartoon. Keep edges flat and refined, avoid oversized shiny chrome bevels.",
+  "generated": "2026-12-11",
+  "usage": "Decorative graphite titanium phone frame beneath live HTML chat. Transparent exterior; no UI or text rasterized."
+}

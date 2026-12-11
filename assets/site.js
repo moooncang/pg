@@ -81,6 +81,7 @@ function gate() {
   $(".noti-ico").textContent = G.app; $(".noti-tx b").textContent = G.from; $(".noti-tx em").textContent = G.preview;
   $(".noti-time").textContent = G.time; $(".noti-n").textContent = G.count;
   let started = false, fast = false, dead = false;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const W = ms => wait(fast ? Math.min(ms, 80) : ms * SP);
 
   function finish(instant) {
@@ -88,7 +89,7 @@ function gate() {
     document.body.classList.remove("gate-on"); document.body.classList.add("entered");
     if (instant) { g.remove(); jj.remove(); heroStart(); return; }
     g.classList.add("out");
-    if (jj.classList.contains("on")) $("b", jj).animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(15)", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
+    if (jj.classList.contains("on")) $("b", jj).animate(reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1) rotate(-4deg)", opacity: 1 }, { transform: "scale(15) rotate(-4deg)", opacity: 0 }], { duration: reduceMotion ? 260 : 650, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
     setTimeout(() => { g.remove(); jj.remove(); }, 720); heroStart();
   }
   if (/[?&]skip/.test(location.search)) return finish(true);
@@ -108,8 +109,16 @@ function gate() {
     const r = bb.getBoundingClientRect(), R = b.getBoundingClientRect();
     const s0 = r.width / R.width * .8, dx = r.left + r.width / 2 - (R.left + R.width / 2), dy = r.top + r.height / 2 - (R.top + R.height / 2);
     bb.style.visibility = "hidden"; g.classList.add("boom"); S.boom();
-    const a = b.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s0})` }, { transform: "translate(0,0) scale(1)" }], { duration: 640, easing: "cubic-bezier(.2,1.5,.35,1)", fill: "both" });
-    await a.finished.catch(() => {}); jj.classList.add("shake"); await wait(950); finish(false);
+    const frames = reduceMotion ? [{ opacity: 0 }, { opacity: 1 }] : [
+      { transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)`, filter: "blur(0px)", offset: 0 },
+      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .78}) rotate(0deg)`, filter: "blur(0px)", offset: .15 },
+      { transform: "translate(0,0) scale(1.13) rotate(-6deg)", filter: "blur(1.5px)", offset: .52 },
+      { transform: "translate(0,0) scale(.97) rotate(-3deg)", filter: "blur(0px)", offset: .76 },
+      { transform: "translate(0,0) scale(1) rotate(-4deg)", filter: "blur(0px)", offset: 1 }
+    ];
+    const a = b.animate(frames, { duration: reduceMotion ? 260 : 640, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    await a.finished.catch(() => {}); if (dead) return;
+    jj.classList.add("shake"); await wait(950); finish(false);
   }
 
   async function play() {
@@ -228,10 +237,11 @@ function hero() {
 /* ── 소개 ── */
 function about() {
   const T = D.about, sec = $("#about"), K = ["var(--mint)", "var(--pink)", "var(--sky)", "#F2B824"];
+  const icons = ["5", HEART.replace('<svg ', '<svg class="heart-icon" '), '<svg viewBox="0 0 24 24"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M16 9h2a3 3 0 0 1 0 6h-2M7 3v2M11 2v3M3 22h16"/></svg>', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>'];
   title(sec, T.title); $(".lead", sec).textContent = T.body;
   const box = $(".ab-cards", sec);
   T.cards.forEach(([ic, t, p], i) => {
-    const c = h("div", "abc rvk", `<i>${ic}</i><b>${t}</b><p>${p}</p>`); c.style.setProperty("--k", K[i % 4]); c.style.setProperty("--d", i * .09 + "s");
+    const c = h("div", "abc rvk", `<i aria-hidden="true">${icons[i] || ic}</i><b>${t}</b><p>${p}</p>`); c.style.setProperty("--k", K[i % 4]); c.style.setProperty("--d", i * .09 + "s");
     c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 14 + "deg"); c.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 14 + "deg"); });
     c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
     box.append(c);
