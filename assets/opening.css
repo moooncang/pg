@@ -36,6 +36,7 @@
 #gate:has(.opening) .lock-clock { opacity: 0; transform: translateY(-8px); }
 #gate .ph-wrap {
   --ph: min(680px, 80svh, 194vw);
+  --pw: calc(var(--ph) * 880 / 1787);
   filter: none;
 }
 #gate .ph-wrap.opening { filter: drop-shadow(0 15px 23px rgb(10 28 46 / 28%)); }
@@ -132,9 +133,10 @@
 }
 #gate .ph-wrap.opening .ph { visibility: visible; }
 #gate .ph-screen {
-  inset: .8em 1.05em;
+  /* Glass bounds in the 880 × 1787 frame: x 46..834, y 36..1750. */
+  inset: 2.015% 5.227% 2.071%;
   border: 0;
-  border-radius: 2.05em;
+  border-radius: 13.07% / 6.01%;
   background: #fcfdff;
   color: var(--label);
 }
@@ -197,6 +199,8 @@
   pointer-events: none;
 }
 #gate.boom { background: #0c1621; }
+#gate.boom .ph-wrap { transform: none; opacity: 0; transition: opacity .14s ease-in; }
+#gate .ph-move { transform-origin: 50% 73%; }
 #gate.boom .scene-still { opacity: .48; }
 #gate.boom::after {
   content: "";
@@ -206,16 +210,56 @@
   pointer-events: none;
 }
 #jj b {
-  font: 900 min(16.5vw, 34svh)/1.03 var(--fb);
+  position: relative;
+  z-index: 1;
+  font: 900 min(20.5vw, 39svh)/1.03 var(--fb);
   letter-spacing: -.085em;
   color: #fff;
   -webkit-text-stroke: 0;
   text-shadow: 0 3px 24px rgb(8 15 23 / 20%);
 }
 #jj b span:last-child { color: #a5daff; }
-#jj.shake b span { animation: none; }
 @media (max-aspect-ratio: 4/5) {
-  #jj b { font-size: min(33vw, 26svh); line-height: 1.03; }
+  #jj b { font-size: min(39vw, 29svh); line-height: 1.03; }
+}
+/* The leading wave follows the type impact. The second edge uncovers the page. */
+#jj::before, #jj::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  box-sizing: border-box;
+  border: clamp(4px, .85vmin, 10px) solid rgb(205 235 255 / 90%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 2vmin rgb(154 207 245 / 55%), 0 0 1vmin rgb(220 242 255 / 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+#jj.on::before { animation: impact-wave 950ms cubic-bezier(.17,.52,.39,1) 225ms both; }
+#jj.releasing::after { animation: impact-wave 940ms cubic-bezier(.25,.55,.47,1) both; }
+@keyframes impact-wave {
+  0% { transform: translate(-50%, -50%) scale(.018); opacity: 0; }
+  7% { opacity: .94; }
+  67% { opacity: .63; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+@property --entry-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes reveal-page {
+  from { --entry-radius: 0px; }
+  to { --entry-radius: 77vmax; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gate.boom.out {
+    opacity: 1;
+    mask-image: radial-gradient(circle, transparent max(0px, calc(var(--entry-radius) - 2vmax)), #000 var(--entry-radius));
+    animation: reveal-page 940ms cubic-bezier(.25,.55,.47,1) both;
+  }
 }
 @media (max-height: 450px) {
   .lock-clock { bottom: calc(50% + 46px); gap: 6px; }
@@ -223,6 +267,7 @@
   #gate .g-hint { top: calc(50% + 52px); }
 }
 @media (prefers-reduced-motion: reduce) {
+  #jj::before, #jj::after { display: none; }
   #gate .g-stage, #gate .ph-wrap, #gate .ph-move, #gate .g-hint { animation: none; }
   #gate .ph, #gate .lock-clock { transition: none; }
 }

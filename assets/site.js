@@ -81,6 +81,7 @@ function gate() {
   $(".noti-ico").textContent = G.app; $(".noti-tx b").textContent = G.from; $(".noti-tx em").textContent = G.preview;
   $(".noti-time").textContent = G.time; $(".noti-n").textContent = G.count;
   let started = false, fast = false, dead = false;
+  let phoneRumble;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const times = $$("time", g);
   function displayTime() {
@@ -95,14 +96,52 @@ function gate() {
   const clockTimer = setInterval(displayTime, 15000);
   const W = ms => wait(fast ? Math.min(ms, 80) : ms * SP);
 
+  function startRumble() {
+    if (reduceMotion) return;
+    const frames = [];
+    const beats = 28;
+    for (let i = 0; i <= beats; i++) {
+      // The distance between beats contracts while their amplitude grows.
+      const progress = Math.pow(i / beats, .72);
+      const amplitude = progress * progress;
+      const side = i % 2 ? 1 : -1;
+      const x = side * amplitude * 6;
+      const y = Math.sin(i * 1.85) * amplitude * 2.5;
+      const scale = 1 + .42 * amplitude;
+      frames.push({
+        offset: progress,
+        transform: `translate(${x}px, ${y}px) rotate(${side * amplitude * .65}deg) scale(${scale})`
+      });
+    }
+    phoneRumble = $(".ph-move", wrap).animate(frames, {
+      duration: fast ? 820 : 1450,
+      fill: "forwards"
+    });
+  }
+
   function finish(instant) {
     if (dead) return; dead = true;
     clearInterval(clockTimer);
-    document.body.classList.remove("gate-on"); document.body.classList.add("entered");
-    if (instant) { g.remove(); jj.remove(); heroStart(); return; }
+    phoneRumble?.cancel();
+    const removeOpening = () => {
+      g.remove();
+      jj.remove();
+      document.body.classList.remove("gate-on");
+    };
+    document.body.classList.add("entered");
+    if (instant) { removeOpening(); heroStart(); return; }
     g.classList.add("out");
-    if (jj.classList.contains("on")) $("b", jj).animate(reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(15)", opacity: 0 }], { duration: reduceMotion ? 260 : 650, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
-    setTimeout(() => { g.remove(); jj.remove(); }, 720); heroStart();
+    const hasImpact = jj.classList.contains("on");
+    if (hasImpact) {
+      jj.classList.add("releasing");
+      const exit = reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(2.65)", opacity: 0 }
+      ];
+      $("b", jj).animate(exit, { duration: 380, easing: "ease-in", fill: "forwards" });
+    }
+    setTimeout(removeOpening, hasImpact && !reduceMotion ? 960 : 560);
+    heroStart();
   }
   if (/[?&]skip/.test(location.search)) return finish(true);
 
@@ -126,15 +165,14 @@ function gate() {
     const s0 = r.width / R.width * .8, dx = r.left + r.width / 2 - (R.left + R.width / 2), dy = r.top + r.height / 2 - (R.top + R.height / 2);
     bb.style.visibility = "hidden"; g.classList.add("boom"); S.boom();
     const frames = reduceMotion ? [{ opacity: 0 }, { opacity: 1 }] : [
-      { transform: `translate(${dx}px,${dy}px) scale(${s0})`, filter: "blur(0px)", offset: 0 },
-      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .78})`, filter: "blur(0px)", offset: .15 },
-      { transform: "translate(0,0) scale(1.09)", filter: "blur(1.5px)", offset: .52 },
-      { transform: "translate(0,0) scale(.985)", filter: "blur(0px)", offset: .76 },
-      { transform: "translate(0,0) scale(1)", filter: "blur(0px)", offset: 1 }
+      { transform: `translate(${dx}px,${dy}px) scale(${s0})`, offset: 0, easing: "ease-in" },
+      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .8})`, offset: .12, easing: "cubic-bezier(.19,.82,.25,1)" },
+      { transform: "translate(0,0) scale(1.23)", offset: .47, easing: "ease-out" },
+      { transform: "translate(0,0) scale(1)", offset: 1 }
     ];
-    const a = b.animate(frames, { duration: reduceMotion ? 260 : 640, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    const a = b.animate(frames, { duration: reduceMotion ? 220 : 480, fill: "both" });
     await a.finished.catch(() => {}); if (dead) return;
-    jj.classList.add("shake"); await wait(950); finish(false);
+    await wait(290); finish(false);
   }
 
   async function play() {
@@ -157,10 +195,20 @@ function gate() {
           if (m.cards) {
             const box = h("div", "pcards"); bb.append(box);
             for (const x of M) { box.append(h("div", "pcard", `<img src="${av(x.id)}" alt=""><div><b>${x.name}</b><span>${x.pitch}</span></div>`)); S.tick(); await W(190); }
-          } else { bb.textContent = m.t; S.ding(); }
+          } else {
+            bb.textContent = m.t;
+            if (m.rumble) startRumble();
+            S.ding();
+          }
         }
         prev = "them";
-        if (m.boom) { await W(480); if (dead) return; return boom(bb); }
+        if (m.boom) {
+          await W(480);
+          if (dead) return;
+          await phoneRumble?.finished.catch(() => {});
+          if (dead) return;
+          return boom(bb);
+        }
         await W(300);
       }
       await W(450);
