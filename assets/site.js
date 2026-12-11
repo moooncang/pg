@@ -82,20 +82,36 @@ function gate() {
   $(".noti-time").textContent = G.time; $(".noti-n").textContent = G.count;
   let started = false, fast = false, dead = false;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const times = $$("time", g);
+  function displayTime() {
+    const now = new Date();
+    const hhmm = [now.getHours(), now.getMinutes()].map(value => String(value).padStart(2, "0")).join(":");
+    for (const time of times) {
+      time.dateTime = hhmm;
+      time.textContent = hhmm;
+    }
+  }
+  displayTime();
+  const clockTimer = setInterval(displayTime, 15000);
   const W = ms => wait(fast ? Math.min(ms, 80) : ms * SP);
 
   function finish(instant) {
     if (dead) return; dead = true;
+    clearInterval(clockTimer);
     document.body.classList.remove("gate-on"); document.body.classList.add("entered");
     if (instant) { g.remove(); jj.remove(); heroStart(); return; }
     g.classList.add("out");
-    if (jj.classList.contains("on")) $("b", jj).animate(reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1) rotate(-4deg)", opacity: 1 }, { transform: "scale(15) rotate(-4deg)", opacity: 0 }], { duration: reduceMotion ? 260 : 650, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
+    if (jj.classList.contains("on")) $("b", jj).animate(reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(15)", opacity: 0 }], { duration: reduceMotion ? 260 : 650, easing: "cubic-bezier(.7,0,.9,.4)", fill: "forwards" });
     setTimeout(() => { g.remove(); jj.remove(); }, 720); heroStart();
   }
   if (/[?&]skip/.test(location.search)) return finish(true);
 
-  const setRoom = R => { $(".room-name", room).textContent = R.name; };
   const who = R => R.who === "J" ? CUP : `<img src="${av(R.who)}" alt="">`;
+  const setRoom = R => {
+    $(".room-name", room).textContent = R.name;
+    $(".contact-avatar", room).innerHTML = who(R);
+  };
+  $(".noti-portrait", g).innerHTML = who(G.rooms[0]);
   const addThem = (R, cont, typing) => {
     const row = h("div", "msg" + (cont ? " cont" : ""), `<span class="av">${who(R)}</span><div><div class="who">${R.name}</div><span class="bb${typing ? " typing" : ""}">${typing ? DOTS : ""}</span></div>`);
     list.append(row); return $(".bb", row);
@@ -110,11 +126,11 @@ function gate() {
     const s0 = r.width / R.width * .8, dx = r.left + r.width / 2 - (R.left + R.width / 2), dy = r.top + r.height / 2 - (R.top + R.height / 2);
     bb.style.visibility = "hidden"; g.classList.add("boom"); S.boom();
     const frames = reduceMotion ? [{ opacity: 0 }, { opacity: 1 }] : [
-      { transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)`, filter: "blur(0px)", offset: 0 },
-      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .78}) rotate(0deg)`, filter: "blur(0px)", offset: .15 },
-      { transform: "translate(0,0) scale(1.13) rotate(-6deg)", filter: "blur(1.5px)", offset: .52 },
-      { transform: "translate(0,0) scale(.97) rotate(-3deg)", filter: "blur(0px)", offset: .76 },
-      { transform: "translate(0,0) scale(1) rotate(-4deg)", filter: "blur(0px)", offset: 1 }
+      { transform: `translate(${dx}px,${dy}px) scale(${s0})`, filter: "blur(0px)", offset: 0 },
+      { transform: `translate(${dx}px,${dy}px) scale(${s0 * .78})`, filter: "blur(0px)", offset: .15 },
+      { transform: "translate(0,0) scale(1.09)", filter: "blur(1.5px)", offset: .52 },
+      { transform: "translate(0,0) scale(.985)", filter: "blur(0px)", offset: .76 },
+      { transform: "translate(0,0) scale(1)", filter: "blur(0px)", offset: 1 }
     ];
     const a = b.animate(frames, { duration: reduceMotion ? 260 : 640, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
     await a.finished.catch(() => {}); if (dead) return;
@@ -159,7 +175,7 @@ function gate() {
     await wait(550); if (dead) return; play();
   }
   wrap.addEventListener("click", open); hint.addEventListener("click", open);
-  document.addEventListener("keydown", e => { if (!dead && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } });
+  document.addEventListener("keydown", e => { if (!dead && !e.target.closest?.("button") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(); } });
   $(".g-skip").addEventListener("click", () => { S.init(); finish(false); });
 }
 
